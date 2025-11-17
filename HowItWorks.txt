@@ -1,0 +1,108 @@
+================================================================================
+                    SYSTEM MODIFICATION DETECTION WORKFLOW
+================================================================================
+
+This example demonstrates how the system detects unauthorized modifications.
+
+--------------------------------------------------------------------------------
+                         COMPLETE WORKFLOW EXAMPLE
+--------------------------------------------------------------------------------
+
+Step 1: Verify Initial Integrity
+----------------------------------
+Command:
+    python main.py --verify
+
+Expected Output:
+    Integrity check PASSED - No tampering detected
+
+
+Step 2: View Current Transactions
+-----------------------------------
+Command:
+    python check_transactions.py
+
+Expected Output:
+    {'1': {'id': '1', 'account': 'ACC001', 'amount': 1000.0, 'timestamp': '2024-01-15T10:30:00'}, ...}
+    {'hash': 'a57824382c877f6ee3f6d3f1de2317cd8445c226504249ecb75f4bb2733217bd', ...}
+    Integrity check PASSED - No tampering detected
+
+
+Step 3: Tamper with Transaction
+---------------------------------
+Command:
+    python main.py --service_to_hack TRANSACTION --transaction_id 1 --new_amount 999999.0
+
+Expected Output:
+    Transaction 1 tampered! Amount: 999999.0
+
+
+Step 4: Verify Integrity After Tampering
+-----------------------------------------
+Command:
+    python main.py --verify
+
+Expected Output:
+    Integrity check FAILED - Tampering detected!
+
+
+Step 5: View Tampered Transaction
+----------------------------------
+Command:
+    python check_transactions.py
+
+Expected Output:
+    {'1': {'id': '1', 'account': 'ACC001', 'amount': 999999.0, ...}, ...}
+    {'hash': 'a57824382c877f6ee3f6d3f1de2317cd8445c226504249ecb75f4bb2733217bd', ...}
+    Integrity check FAILED - Tampering detected!
+
+
+Important Note:
+---------------
+The hash in hash_record.json remains unchanged (old hash), but the current hash
+of transactions.json is different, causing the integrity check to fail.
+
+
+================================================================================
+                         EXPECTED OUTPUT EXAMPLES
+================================================================================
+
+1. Successful Transaction Creation
+-----------------------------------
+Command:
+    python main.py --create_transaction --account ACC004 --amount 5000.0
+
+Output:
+    Transaction created. Hash saved.
+
+
+2. Integrity Check - No Tampering
+----------------------------------
+Command:
+    python main.py --verify
+
+Output:
+    Integrity check PASSED - No tampering detected
+
+
+3. Integrity Check - Tampering Detected
+----------------------------------------
+Command:
+    python main.py --verify
+
+Output:
+    Integrity check FAILED - Tampering detected!
+
+
+4. View All Transactions
+-------------------------
+Command:
+    python check_transactions.py
+
+Output:
+    {'1': {'id': '1', 'account': 'ACC001', 'amount': 1000.0, 'timestamp': '2024-01-15T10:30:00'}, 
+     '2': {'id': '2', 'account': 'ACC002', 'amount': 2500.0, 'timestamp': '2024-01-15T11:15:00'}, 
+     '3': {'id': '3', 'account': 'ACC001', 'amount': -500.0, 'timestamp': '2024-01-15T12:00:00'}}
+    {'hash': 'a57824382c877f6ee3f6d3f1de2317cd8445c226504249ecb75f4bb2733217bd', 
+     'timestamp': '2024-01-15T12:00:00'}
+    Integrity check PASSED - No tampering detected
